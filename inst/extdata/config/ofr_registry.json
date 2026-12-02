@@ -1,0 +1,5 @@
+[
+  {"mnemonic": "REPO-DVP_AR_G30-F", "monitor": "stfm", "label": "DVP repo average rate, term greater than 30 days, final", "active": true},
+  {"mnemonic": "REPO-DVP_OV_LE30-P", "monitor": "stfm", "label": "DVP repo outstanding volume, term up to 30 days, preliminary", "active": true},
+  {"mnemonic": "FPF-ALLQHF_GAVN10_LEVERAGERATIO_AVERAGE", "monitor": "hfm", "label": "Average leverage ratio, ten largest qualifying hedge funds by gross assets", "active": true}
+]

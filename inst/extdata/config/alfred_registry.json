@@ -1,0 +1,5 @@
+[
+  {"series_id": "PAYEMS", "label": "Total nonfarm payrolls", "active": true},
+  {"series_id": "GDP", "label": "Gross domestic product", "active": true},
+  {"series_id": "PCEPI", "label": "Personal consumption expenditures price index", "active": true}
+]

@@ -2,6 +2,18 @@ FRED:
   data_path: ./data/fred
   registry_file: ./config/fred_macro_series_registry.json
 
+ALFRED:
+  data_path: ./data/alfred
+
+NYFed:
+  data_path: ./data/nyfed
+
+OFR:
+  data_path: ./data/ofr
+
+TIC:
+  data_path: ./data/tic
+
 WorldBank:
   data_path: ./data/world_bank
   registry_file: ./config/world_bank_series_registry.json

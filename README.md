@@ -15,12 +15,17 @@ workflow for:
 Supported providers currently include:
 
 - FRED
+- ALFRED point-in-time macro vintages
+- New York Fed repo operations, SOFR distributions, and primary dealer statistics
+- Office of Financial Research funding and hedge fund monitor series
 - World Bank via `wbstats`
 - U.S. Treasury raw daily rates
 - CFTC TFF, Disaggregated, and Legacy positioning
 - U.S. Treasury Fiscal Data
+- U.S. Treasury International Capital monthly long-term securities data
 - U.S. Energy Information Administration fundamentals
 - SEC EDGAR submissions, XBRL Company Facts and Frames, selected filing documents, and optional bulk archives
+- Selected public SEC Form N-PORT holdings filings
 - registry-driven SDMX data from ECB, OECD, BIS, Eurostat, and IMF endpoints
 - direct BLS labor, BEA regional, and Census Economic Indicators series
 - RSS narrative feeds
@@ -46,6 +51,31 @@ Development versions are available through GitHub. Use CRAN releases when
 available.
 
 ## Configuration
+
+The research adapters can run independently using their packaged seeds.
+The existing SDMX seed also includes BIS global liquidity and ECB bank lending.
+Copy new SDMX entries into an existing external registry to enable them there.
+
+```r
+sync_all_nyfed_registry_data()
+sync_all_alfred_registry_data()
+get_local_alfred_data("PAYEMS", as_of = "2025-01-15")
+sync_all_ofr_registry_data()
+sync_local_tic_data()
+sync_local_sec_nport_data("861929", "0001410368-26-064978")
+```
+
+New York Fed batch sync defaults to a 30-day window. Dealer reporting dates,
+SOFR effective dates, and repo operation dates are observation dates. Retained
+provider timestamps, when present, describe the source's publication or update
+timing. ALFRED uses the FRED API key and preserves inclusive real-time
+validity dates. An `as_of` date has day-level resolution.
+TIC reads the Treasury's monthly CSLT ZIP once per call and caches only the
+selected series. It describes long-term securities and uses the reported
+counterparty country, which can reflect a custodian. N-PORT sync is opt-in by
+filing accession and preserves original and amended filings separately.
+It returns selected as-filed fields for public disclosures.
+Review each provider's terms before redistributing cached data.
 
 Users should define `INVESTDATAR_CONFIG` in their `.Renviron` file. It must
 point to a YAML file. A minimal example is shipped with the package at

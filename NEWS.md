@@ -1,5 +1,11 @@
 # investdatar 0.1.6
 
+- Added New York Fed markets data, ALFRED observation vintages, Office of
+  Financial Research monitor series, Treasury International Capital data,
+  and selected public SEC Form N-PORT holdings filings.
+- Expanded the SDMX seed registry with BIS global liquidity and credit
+  indicators and ECB bank lending and deposits.
+
 - Added a package-owned, provider-neutral instrument catalog with stable
   consumer identities, intended provider routing, explicit taxonomy, and
   catalog-to-Yahoo-registry validation. Yahoo fallback mappings are validated

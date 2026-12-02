@@ -1,0 +1,5 @@
+[
+  {"dataset_id": "repo_operations", "active": true},
+  {"dataset_id": "sofr", "active": true},
+  {"dataset_id": "primary_dealers", "series_ids": ["PDPOSMBS-TOT", "PDSORA-UTSETTOT", "PDFTD-USTET"], "active": true}
+]
