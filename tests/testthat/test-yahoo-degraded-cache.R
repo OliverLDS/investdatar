@@ -85,6 +85,7 @@ test_that("an unresolved overlap integrity finding blocks degraded success", {
 })
 
 test_that("Yahoo registry uses degraded_cache only for eligible provider failures", {
+  assess <- getFromNamespace(".yahoo_degraded_cache_assessment", "investdatar")
   registry <- data.table::data.table(
     yahoo_finance_ticker = c("CNH=X", "SPY"),
     fallback_source = c("eastmoney", NA_character_),
@@ -99,6 +100,9 @@ test_that("Yahoo registry uses degraded_cache only for eligible provider failure
     close = 7.15, volume = 1, adj_close = 7.15
   )
   summary <- testthat::with_mocked_bindings(
+    .yahoo_degraded_cache_assessment = function(...) {
+      assess(..., as_of = as.Date("2026-09-07"))
+    },
     sync_local_quantmod_OHLC = function(ticker, ...) {
       if (ticker == "CNH=X") stop("primary and fallback unavailable")
       list(updated = TRUE, n_rows = 1L, n_new_rows = 0L,
