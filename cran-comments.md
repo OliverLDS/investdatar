@@ -1,22 +1,31 @@
+## Submission
+
+This updates investdatar from 0.1.5 to 0.1.7. It adds official data
+providers and optional endpoint access metadata, and improves cache
+synchronization, diagnostics, and provider failure reporting.
+
+As requested after the previous submission, the DESCRIPTION text now
+spells out "large language model (LLM)".
+
 ## R CMD check results
 
-* GitHub Actions (2026-08-11): R CMD check --as-cran passed on R release
-  for Ubuntu, macOS, and Windows, and on R-devel for Ubuntu.
-  https://github.com/OliverLDS/investdatar/actions/runs/31455611157
-* R-hub (2026-08-10): passed on Windows R-devel and Linux R-devel.
-  https://github.com/OliverLDS/investdatar/actions/runs/31407360816
-* Win-Builder (2026-08-11): R-release and R-devel both completed with no
-  errors or warnings. Each has the standard CRAN incoming NOTE for a new
-  submission.
-  https://win-builder.r-project.org/3aM0jhgh8XG6
-  https://win-builder.r-project.org/9JTB3qV6oZg1
+Local preflight on macOS (Intel), R 4.2.3, using the 0.1.7 source tarball:
+
+* `R CMD check --as-cran --no-manual` with incoming remote and clock
+  checks disabled: Status OK (914 passing assertions).
+* Network-enabled run: incoming URL checks reported no invalid URLs;
+  the clock check could not verify the current time. The run did not
+  complete locally.
+
+Before submission, record results from current R and R-devel, including
+cross-platform checks of the final source tarball.
 
 ## Test isolation
 
-All provider HTTP requests in the test suite are replaced with mocked bindings
-or local fixtures. Examples that require external APIs are wrapped in
-`\\dontrun{}`.
+Provider HTTP requests in tests use mocked bindings or local fixtures.
+Examples requiring external APIs are guarded. The package respects user
+configuration for local cache paths; tests use temporary paths.
 
 ## Downstream dependencies
 
-There are no known downstream dependencies.
+The CRAN package index did not list reverse dependencies for 0.1.5.

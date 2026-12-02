@@ -126,7 +126,8 @@ Use `get_endpoint_access()` to read advisory endpoint access settings for
 mainland China, VPN egress, and Hong Kong. Values are `allowed`, `restricted`,
 or `unknown`. Override individual fields in the top-level `EndpointAccess`
 mapping of the runtime YAML. For example, `sdmx.oecd` defaults to
-`vpn: restricted` based on [OECD's API guidance](https://www.oecd.org/en/data/insights/data-explainers/2024/11/Api-best-practices-and-recommendations.html).
+`vpn: restricted` based on the OECD Data Explorer's "API best practices"
+guidance.
 These settings do not change Investdatar sync or network routing.
 
 From a source checkout, `Rscript scripts/edit_endpoint_access.R list` shows

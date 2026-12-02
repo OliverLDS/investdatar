@@ -1,4 +1,4 @@
-# investdatar 0.1.6
+# investdatar 0.1.7
 
 - Added advisory endpoint access metadata and runtime YAML overrides for
   mainland China, VPN egress, and Hong Kong.
@@ -21,6 +21,20 @@
   consumer identities, intended provider routing, explicit taxonomy, and
   catalog-to-Yahoo-registry validation. Yahoo fallback mappings are validated
   projections; the Yahoo Finance registry remains the sync authority.
+- Extended the catalog with a separate four-hour OKX perpetual universe and
+  richer Yahoo asset, calendar, and audit metadata. Historical OKX candle
+  repairs use safe millisecond cursors without requiring an unreleased adapter.
+- Added read-only Yahoo overlap audits and a CNH diagnostic. Added an explicit,
+  approval-gated CSI 300 repair with dry-run, backup, and audit logging.
+- Added bounded, opt-in Yahoo degraded-cache outcomes, validated runtime
+  registry defaults, and expanded registered Yahoo coverage. Provider
+  unavailability stays distinct from a cache integrity finding.
+- Hardened FRED requests against transient empty responses, preserved explicit
+  API query parameters, and retained HTTP error status in batch summaries.
+- Corrected RSS item identity and insertion counts, and added fetched, local,
+  and inserted publication-date reporting to feed results.
+- Updated Treasury annual rate feed URLs and fixed the OECD observation
+  query parameter.
 
 # investdatar 0.1.5
 
