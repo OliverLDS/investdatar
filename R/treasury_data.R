@@ -1,28 +1,28 @@
 .treasury_dataset_map <- function() {
   list(
     bill_rates = list(
-      archive_url = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/bill-rates-2002-2023.xml",
-      current_data_key = "daily_treasury_bill_rates",
+      archive_stem = "bill-rates",
+      archive_start_year = 2002L,
       archive_end_year = 2023L
     ),
     par_yield_curve = list(
-      archive_url = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-yield-curve-rates-1990-2023.xml",
-      current_data_key = "daily_treasury_yield_curve",
+      archive_stem = "par-yield-curve-rates",
+      archive_start_year = 1990L,
       archive_end_year = 2023L
     ),
     long_term_rates = list(
-      archive_url = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/long-term-rates-2000-2023.xml",
-      current_data_key = "daily_treasury_long_term_rate",
+      archive_stem = "long-term-rates",
+      archive_start_year = 2000L,
       archive_end_year = 2023L
     ),
     real_yield_curve = list(
-      archive_url = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/par-real-yield-curve-rates-2003-2023.xml",
-      current_data_key = "daily_treasury_real_yield_curve",
+      archive_stem = "par-real-yield-curve-rates",
+      archive_start_year = 2003L,
       archive_end_year = 2023L
     ),
     real_long_term_rates = list(
-      archive_url = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/real-long-term-rates-2000-2023.xml",
-      current_data_key = "daily_treasury_real_long_term",
+      archive_stem = "real-long-term-rates",
+      archive_start_year = 2000L,
       archive_end_year = 2023L
     )
   )
@@ -46,11 +46,10 @@
   matched[[1]]
 }
 
-.treasury_current_year_url <- function(data_key, year) {
+.treasury_xml_url <- function(archive_stem, period) {
   sprintf(
-    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=%s&field_tdr_date_value=%s",
-    data_key,
-    as.integer(year)
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rate-archives/%s-%s.xml",
+    archive_stem, period
   )
 }
 
@@ -71,13 +70,14 @@
 
   urls <- list()
   if (is.null(years) || any(requested_years <= meta$archive_end_year)) {
-    urls[["archive"]] <- meta$archive_url
+    span <- paste(meta$archive_start_year, meta$archive_end_year, sep = "-")
+    urls[["archive"]] <- .treasury_xml_url(meta$archive_stem, span)
   }
 
   current_years <- requested_years[requested_years > meta$archive_end_year]
   if (length(current_years) > 0L) {
     for (year in current_years) {
-      urls[[as.character(year)]] <- .treasury_current_year_url(meta$current_data_key, year)
+      urls[[as.character(year)]] <- .treasury_xml_url(meta$archive_stem, year)
     }
   }
 
@@ -85,9 +85,12 @@
 }
 
 .parse_treasury_atom_feed <- function(feed_text) {
-  doc <- xml2::read_xml(feed_text)
+  doc <- xml2::read_xml(feed_text, options = "NONET")
   ns <- xml2::xml_ns(doc)
   search_ns <- c(d1 = "http://www.w3.org/2005/Atom", ns)
+  if (inherits(xml2::xml_find_first(doc, "/d1:feed", ns = search_ns), "xml_missing")) {
+    stop("Treasury response is not an Atom feed.", call. = FALSE)
+  }
   entries <- xml2::xml_find_all(doc, ".//d1:entry", ns = search_ns)
   feed_updated <- xml2::xml_text(xml2::xml_find_first(doc, "(//d1:updated)[1]", ns = search_ns))
   feed_updated <- as.POSIXct(feed_updated, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
@@ -341,8 +344,7 @@
 }
 
 .fetch_treasury_feed_text <- function(url) {
-  res <- curl::curl_fetch_memory(url)
-  rawToChar(res$content)
+  .http_response_text(.http_request("GET", url, headers = c(Accept = "application/xml")))
 }
 
 .collect_treasury_dataset <- function(dataset, years = NULL) {
@@ -510,7 +512,9 @@ sync_all_treasury_rates <- function(datasets = names(.treasury_dataset_map()), y
           updated = FALSE,
           n_rows = NA_integer_,
           n_new_rows = NA_integer_,
-          error = conditionMessage(e)
+          error = conditionMessage(e),
+          error_class = class(e)[[1L]],
+          http_status = e$status_code %||% NA_integer_
         )
       }
     )

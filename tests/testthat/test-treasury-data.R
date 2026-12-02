@@ -13,6 +13,40 @@ test_that("Treasury Atom parser captures feed-level updated timestamp", {
   expect_equal(parsed$data$BC_10YEAR[[1]], "4.20")
 })
 
+test_that("Treasury selects the linked annual XML and preserves the historical archive", {
+  resolve <- getFromNamespace(".treasury_resolve_urls", "investdatar")
+  base <- paste0("https://home.treasury.gov/resource-center/data-chart-center/",
+                 "interest-rates/daily-treasury-rate-archives/")
+  urls <- resolve("par_yield_curve", years = c(2023L, 2025L, 2026L))
+  expect_identical(urls, list(
+    archive = paste0(base, "par-yield-curve-rates-1990-2023.xml"),
+    `2025` = paste0(base, "par-yield-curve-rates-2025.xml"),
+    `2026` = paste0(base, "par-yield-curve-rates-2026.xml")
+  ))
+  expect_error(investdatar:::.parse_treasury_atom_feed("<html><body>Error</body></html>"),
+               "not an Atom feed")
+})
+
+test_that("Treasury reports HTTP failures without touching an existing cache", {
+  local_dir <- withr::local_tempdir()
+  file <- file.path(local_dir, "par_yield_curve.rds")
+  saveRDS(data.table::data.table(date = as.Date("2026-01-02"), value = 4), file)
+  original <- readRDS(file)
+  testthat::local_mocked_bindings(.http_perform_once = function(method, url, ...) {
+    expect_identical(method, "GET")
+    expect_match(url, "par-yield-curve-rates-2026.xml", fixed = TRUE)
+    list(status_code = 404L, url = url, headers = list(),
+         content = charToRaw("<html>Not found</html>"))
+  })
+  summary <- sync_all_treasury_rates("par_yield_curve", years = 2026L, local_path = local_dir)
+  expect_identical(summary$status, "error")
+  expect_identical(summary$http_status, 404L)
+  expect_identical(summary$error_class, "investdatar_http_error")
+  expect_false(is_sync_run_successful(get_latest_sync_run("treasury", local_dir)))
+  expect_identical(readRDS(file), original)
+  expect_false(file.exists(file.path(local_dir, "par_yield_curve.meta.rds")))
+})
+
 test_that("Treasury curve normalizer standardizes long-format series rows", {
   wide_dt <- data.table::data.table(
     NEW_DATE = c("2026-04-01T00:00:00", "2026-04-02T00:00:00"),
