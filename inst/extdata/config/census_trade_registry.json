@@ -1,0 +1,4 @@
+[
+  {"series_id":"us_imports_taiwan_integrated_circuits","direction":"imports","country_code":"5830","commodity_code":"8542","start":"2020-01","active":true},
+  {"series_id":"us_exports_canada_aircraft_spacecraft","direction":"exports","country_code":"1220","commodity_code":"88","start":"2020-01","active":true}
+]

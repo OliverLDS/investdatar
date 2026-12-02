@@ -9,6 +9,12 @@
   .read_json_registry(registry_path, empty_cols = id_col)
 }
 
+.research_cache_file <- function(id, local_path) {
+  stopifnot(is.character(id), length(id) == 1L, !is.na(id),
+            grepl("^[A-Za-z0-9_-]+$", id))
+  file.path(local_path, paste0(id, ".rds"))
+}
+
 .sync_research_registry <- function(source, registry, id_col, local_path, sync_one, params = list()) {
   registry <- data.table::as.data.table(registry)
   stopifnot(id_col %in% names(registry))

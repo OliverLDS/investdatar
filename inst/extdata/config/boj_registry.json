@@ -1,0 +1,5 @@
+[
+  {"series_id":"overnight_call_rate","database":"FM01","code":"STRDCLUCON","start":"202001","active":true},
+  {"series_id":"tankan_large_manufacturing_actual","database":"CO","code":"TK99F1000601GCQ01000","start":"200401","active":true},
+  {"series_id":"tankan_large_nonmanufacturing_actual","database":"CO","code":"TK99F2000601GCQ01000","start":"200401","active":true}
+]

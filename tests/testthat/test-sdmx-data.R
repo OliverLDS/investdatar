@@ -148,7 +148,7 @@ test_that("SDMX sync overlaps local dates and upserts revisions", {
     .package = "investdatar"
   )
 
-  expect_equal(as.Date(observed_from), as.Date("2025-01-01"))
+  expect_identical(observed_from, "2025-01")
   expect_true(result$updated)
   expect_equal(result$n_new_rows, 1L)
   local <- investdatar::get_local_sdmx_data("bis_us_policy", local_dir)
@@ -175,6 +175,6 @@ test_that("SDMX batch writes the common summary and run log", {
 test_that("shipped SDMX registry seeds major public macro providers", {
   path <- system.file("extdata", "config", "sdmx_series_registry.json", package = "investdatar")
   registry <- investdatar::get_sdmx_registry(path)
-  expect_setequal(registry$provider, c("ecb", "oecd", "bis", "eurostat", "imf"))
-  expect_true(all(registry$active))
+  expect_setequal(registry$provider, c("ecb", "oecd", "bis", "eurostat", "imf", "adb", "imf_sdmx"))
+  expect_identical(registry$series_id[!registry$active], "oecd_manufacturing_business_confidence")
 })

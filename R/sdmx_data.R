@@ -14,8 +14,10 @@
     if (is.null(agency) || !nzchar(agency)) stop("BIS SDMX entries require agency.", call. = FALSE)
     return(paste(base_url, "data", "dataflow", agency, dataflow, version, key, sep = "/"))
   }
-  if (provider == "eurostat") {
-    if (is.null(agency) || !nzchar(agency)) agency <- "ESTAT"
+  if (provider %in% c("eurostat", "imf_sdmx")) {
+    if (is.null(agency) || !nzchar(agency)) {
+      agency <- if (provider == "eurostat") "ESTAT" else "IMF.STA"
+    }
     return(paste(base_url, "data", "dataflow", agency, dataflow, version, key, sep = "/"))
   }
   if (is.null(flow_ref) || !nzchar(flow_ref)) {
@@ -158,8 +160,8 @@
 #' Retrieve Data From An SDMX Provider
 #'
 #' @param series_id Stable local series identifier.
-#' @param provider Provider dialect: `oecd`, `ecb`, `bis`, `eurostat`, or the
-#'   IMF DataMapper-compatible `imf` adapter.
+#' @param provider Provider dialect: `adb`, `bis`, `ecb`, `eurostat`,
+#'   `imf_sdmx`, `oecd`, or the IMF DataMapper-compatible `imf` adapter.
 #' @param base_url Provider REST base URL.
 #' @param agency Optional SDMX agency identifier.
 #' @param dataflow SDMX dataflow identifier.
@@ -192,7 +194,7 @@ get_source_data_sdmx <- function(series_id, provider, base_url, agency = NULL,
   url <- .sdmx_build_url(provider, base_url, agency, dataflow, version, key, flow_ref)
   query <- list()
   if (!is.null(format) && nzchar(format)) query$format <- format
-  if (tolower(provider) == "eurostat") {
+  if (tolower(provider) %in% c("eurostat", "imf_sdmx")) {
     filters <- character()
     if (!is.null(from)) filters <- c(filters, paste0("ge:", from))
     if (!is.null(to)) filters <- c(filters, paste0("le:", to))
@@ -204,10 +206,16 @@ get_source_data_sdmx <- function(series_id, provider, base_url, agency = NULL,
   if (!is.null(last_n_observations)) {
     query$lastNObservations <- max(1L, as.integer(last_n_observations))
   }
-  if (tolower(provider) == "oecd") query$dimension_at_observation <- "AllDimensions"
+  if (tolower(provider) == "oecd") query$dimensionAtObservation <- "AllDimensions"
   response <- .http_request("GET", url, query = query, headers = c(Accept = accept))
+  rows <- .read_sdmx_csv(response)
+  if (tolower(provider) == "imf_sdmx" && all(c("ACTION", time_col, value_col) %in% names(rows))) {
+    # IMF emits a reset marker with no observation when the selection is empty.
+    control <- rows[["ACTION"]] %in% "R" & is.na(rows[[time_col]]) & is.na(rows[[value_col]])
+    rows <- rows[!control]
+  }
   .standardize_sdmx_data(
-    .read_sdmx_csv(response), series_id = series_id, provider = provider, key = key,
+    rows, series_id = series_id, provider = provider, key = key,
     time_col = time_col, value_col = value_col, dimension_cols = dimension_cols,
     label = label, frequency = frequency
   )
@@ -252,6 +260,21 @@ get_local_sdmx_data <- function(series_id, local_path = NULL) {
   .read_local_data_table(.sdmx_local_file(series_id, local_path), sort_cols = c("date", "period", "dimension_key"))
 }
 
+.sdmx_format_overlap_period <- function(date, frequency, reference_period) {
+  if (is.null(frequency) || is.na(frequency) || !nzchar(frequency)) {
+    frequency <- if (grepl("^[0-9]{4}$", reference_period)) "A" else
+      if (grepl("^[0-9]{4}-Q[1-4]$", reference_period)) "Q" else
+        if (grepl("^[0-9]{4}-[0-9]{2}$", reference_period)) "M" else "D"
+  }
+  switch(toupper(frequency),
+    A = format(date, "%Y"),
+    Q = sprintf("%s-Q%d", format(date, "%Y"), (as.integer(format(date, "%m")) - 1L) %/% 3L + 1L),
+    M = format(date, "%Y-%m"),
+    W = format(date, "%G-W%V"),
+    format(date, "%Y-%m-%d")
+  )
+}
+
 #' Synchronize One SDMX Registry Entry
 #'
 #' @inheritParams get_source_data_sdmx
@@ -273,7 +296,14 @@ sync_local_sdmx_data <- function(series_id, provider, base_url, agency = NULL,
   sync_from <- from
   if (!is.null(local_dt) && nrow(local_dt) > 0L && "date" %in% names(local_dt) && !all(is.na(local_dt$date))) {
     overlap_from <- max(local_dt$date, na.rm = TRUE) - as.integer(overlap_days)
-    sync_from <- if (is.null(sync_from)) overlap_from else max(as.Date(sync_from), overlap_from)
+    if (!is.null(from)) {
+      start_date <- .sdmx_period_date(from)
+      if (is.na(start_date)) stop("Invalid SDMX start period.", call. = FALSE)
+      overlap_from <- max(start_date, overlap_from)
+    }
+    latest <- which.max(local_dt$date)
+    reference <- if (is.null(local_dt$period)) "" else as.character(local_dt$period[[latest]])
+    sync_from <- .sdmx_format_overlap_period(overlap_from, frequency, reference)
   }
   new_dt <- get_source_data_sdmx(
     series_id, provider, base_url, agency, dataflow, version, key, flow_ref,

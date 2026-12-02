@@ -18,6 +18,10 @@ Supported providers currently include:
 - ALFRED point-in-time macro vintages
 - New York Fed repo operations, SOFR distributions, and primary dealer statistics
 - Office of Financial Research funding and hedge fund monitor series
+- Bank of Japan overnight call rates and Tankan business conditions
+- Hong Kong Monetary Authority daily monetary base and interbank liquidity
+- FDIC BankFind quarterly bank financials
+- U.S. Census monthly goods trade by partner and Harmonized System code
 - World Bank via `wbstats`
 - U.S. Treasury raw daily rates
 - CFTC TFF, Disaggregated, and Legacy positioning
@@ -76,6 +80,59 @@ counterparty country, which can reflect a custodian. N-PORT sync is opt-in by
 filing accession and preserves original and amended filings separately.
 It returns selected as-filed fields for public disclosures.
 Review each provider's terms before redistributing cached data.
+
+Four additional registry syncs are available on demand:
+
+```r
+sync_all_boj_registry_data()
+sync_all_hkma_registry_data()
+sync_all_fdic_registry_data()
+sync_all_census_trade_registry_data()
+```
+
+The packaged BOJ seed tracks Tankan actuals and the daily overnight call
+rate. HKMA defaults to a recent 90-day window. BankFind caches quarterly
+assets, deposits, and equity capital by FDIC certificate in thousands of
+U.S. dollars. A certificate identifies a reporting institution, and the
+cache does not splice predecessor banks across mergers. Census trade shares
+the Census API key and uses a separate `CensusTrade.data_path`. It records
+monthly general imports and total exports in nominal U.S. dollars. Keep
+product codes tied to their reporting classification when comparing over time.
+
+World Bank Quarterly External Debt Statistics (QEDS) and UN Comtrade have
+separate opt-in registries:
+
+```r
+sync_all_qeds_registry_data()
+sync_all_comtrade_registry_data()
+```
+
+QEDS supports source 22 (SDDS) and source 23 (GDDS). The seed uses source
+22 for Philippine total, general-government, and short-term external debt.
+UN Comtrade uses the keyless public preview and requests one exact bilateral
+goods aggregate per period. It retains the reported HS edition and limits each
+series request to 20 periods. Review classification changes before comparing
+the same product code over long periods.
+
+The packaged SDMX registry also includes ADB Philippine exports to four
+partners, IMF COFER global currency shares, and OECD manufacturing business
+confidence. Existing external registries need the corresponding seed records.
+The COFER seed preserves reported shares in percent and starts at 2000-Q1.
+Some runtimes need an updated CA bundle for the IMF endpoint. The OECD seed
+is inactive by default. Verify direct access from your sync environment
+before opting in.
+
+Use `get_endpoint_access()` to read advisory endpoint access settings for
+mainland China, VPN egress, and Hong Kong. Values are `allowed`, `restricted`,
+or `unknown`. Override individual fields in the top-level `EndpointAccess`
+mapping of the runtime YAML. For example, `sdmx.oecd` defaults to
+`vpn: restricted` based on [OECD's API guidance](https://www.oecd.org/en/data/insights/data-explainers/2024/11/Api-best-practices-and-recommendations.html).
+These settings do not change Investdatar sync or network routing.
+
+From a source checkout, `Rscript scripts/edit_endpoint_access.R list` shows
+the effective settings. Use `set ID FIELD VALUE` to add an override or
+`reset ID FIELD` to restore the packaged value. The script uses
+`INVESTDATAR_CONFIG` and requires the updated Investdatar package.
 
 Users should define `INVESTDATAR_CONFIG` in their `.Renviron` file. It must
 point to a YAML file. A minimal example is shipped with the package at

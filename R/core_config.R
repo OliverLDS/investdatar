@@ -75,7 +75,8 @@
     alphavantage = c("alphavantage", "alpha_vantage", "alpha-vantage"),
     bls = c("bls", "bureau_labor_statistics"),
     bea = c("bea", "bureau_economic_analysis"),
-    census = c("census", "us_census")
+    census = c("census", "us_census"),
+    census_trade = c("census_trade", "censustrade")
   )
 
   canonical <- names(alias_map)[vapply(alias_map, function(x) source_lc %in% x, logical(1))]
@@ -116,14 +117,19 @@
     }
   }
 
+  if (canonical[[1]] == "census_trade") {
+    idx <- match("censustrade", existing_lc)
+    if (!is.na(idx)) return(existing[[idx]])
+  }
+
   parent_config <- c(
     sec_submissions = "sec",
     sec_companyfacts = "sec",
     sec_frames = "sec",
     crypto_derivatives = "crypto"
   )
-  parent_key <- parent_config[[canonical[[1]]]]
-  if (!is.null(parent_key)) {
+  parent_key <- parent_config[canonical[[1]]]
+  if (!is.na(parent_key)) {
     idx <- match(parent_key, existing_lc)
     if (!is.na(idx)) return(existing[[idx]])
   }

@@ -1,0 +1,5 @@
+[
+  {"series_id":"phl_external_debt_total","source_id":"22","country":"PHL","indicator":"DT.DOD.DECT.CD.AR.US","start":"2000-Q1","active":true},
+  {"series_id":"phl_external_debt_general_government","source_id":"22","country":"PHL","indicator":"DT.DOD.DECT.CD.GG.AR.US","start":"2000-Q1","active":true},
+  {"series_id":"phl_external_debt_short_term","source_id":"22","country":"PHL","indicator":"DT.DOD.DSTC.CD.US","start":"2000-Q1","active":true}
+]

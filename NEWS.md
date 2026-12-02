@@ -1,5 +1,16 @@
 # investdatar 0.1.6
 
+- Added advisory endpoint access metadata and runtime YAML overrides for
+  mainland China, VPN egress, and Hong Kong.
+
+- Added World Bank quarterly external debt and bounded UN Comtrade public
+  preview syncs. Added Asian Development Bank bilateral exports, OECD
+  manufacturing confidence, and IMF reserve-currency shares to the SDMX seed.
+
+- Added opt-in registry sync for Bank of Japan call rates and Tankan,
+  Hong Kong Monetary Authority daily funding statistics, FDIC BankFind
+  quarterly financials, and U.S. Census monthly goods trade.
+
 - Added New York Fed markets data, ALFRED observation vintages, Office of
   Financial Research monitor series, Treasury International Capital data,
   and selected public SEC Form N-PORT holdings filings.

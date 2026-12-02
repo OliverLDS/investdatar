@@ -1,0 +1,4 @@
+[
+  {"series_id":"australia_iron_ore_exports_to_japan","reporter_code":36,"partner_code":392,"commodity_code":"2601","flow":"X","start":2021,"active":true},
+  {"series_id":"vietnam_integrated_circuit_imports_from_korea","reporter_code":704,"partner_code":410,"commodity_code":"8542","flow":"M","start":2021,"active":true}
+]

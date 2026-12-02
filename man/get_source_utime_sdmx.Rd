@@ -25,8 +25,8 @@ get_source_utime_sdmx(
 \arguments{
 \item{series_id}{Stable local series identifier.}
 
-\item{provider}{Provider dialect: \code{oecd}, \code{ecb}, \code{bis}, \code{eurostat}, or the
-IMF DataMapper-compatible \code{imf} adapter.}
+\item{provider}{Provider dialect: \code{adb}, \code{bis}, \code{ecb}, \code{eurostat},
+\code{imf_sdmx}, \code{oecd}, or the IMF DataMapper-compatible \code{imf} adapter.}
 
 \item{base_url}{Provider REST base URL.}
 

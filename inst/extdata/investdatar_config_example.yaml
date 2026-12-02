@@ -14,6 +14,25 @@ OFR:
 TIC:
   data_path: ./data/tic
 
+BOJ:
+  data_path: ./data/boj
+
+HKMA:
+  data_path: ./data/hkma
+
+FDIC:
+  data_path: ./data/fdic
+
+CensusTrade:
+  data_path: ./data/census_trade
+  # API key is read from Census.api_key or CENSUS_API_KEY.
+
+QEDS:
+  data_path: ./data/qeds
+
+Comtrade:
+  data_path: ./data/comtrade
+
 WorldBank:
   data_path: ./data/world_bank
   registry_file: ./config/world_bank_series_registry.json
@@ -44,6 +63,11 @@ SEC:
 SDMX:
   data_path: ./data/sdmx
   registry_file: ./config/sdmx_series_registry.json
+
+# Optional endpoint access overrides. Omitted fields use the package defaults.
+# EndpointAccess:
+#   sdmx.oecd:
+#     vpn: restricted
 
 RSS:
   data_path: ./data/rss
