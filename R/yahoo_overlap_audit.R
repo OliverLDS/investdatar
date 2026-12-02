@@ -55,7 +55,7 @@
       first <- as.Date(sprintf("%s-%02d-01", year, month))
       candidates <- seq(first, by = "day", length.out = 31L)
       candidates <- candidates[format(candidates, "%m") == sprintf("%02d", month)]
-      tail(candidates[weekdays(candidates) == weekday], 1L)
+      utils::tail(candidates[weekdays(candidates) == weekday], 1L)
     }
     c(
       dates,
@@ -489,7 +489,7 @@ audit_yahoofinance_recent_overlap <- function(registry = get_yahoofinance_regist
         fallback_corroboration
       )
       findings <- c(findings, unavailable$findings)
-      report <- modifyList(report, unavailable$report)
+      report <- utils::modifyList(report, unavailable$report)
       report$yahoo_rows <- 0L
     } else {
       session_metadata <- attr(yahoo, "investdatar_yahoo_session_metadata")
@@ -507,7 +507,7 @@ audit_yahoofinance_recent_overlap <- function(registry = get_yahoofinance_regist
           fallback_mapping, fallback_corroboration
         )
         findings <- c(findings, unavailable$findings)
-        report <- modifyList(report, unavailable$report)
+        report <- utils::modifyList(report, unavailable$report)
       } else {
         compared <- .yahoo_overlap_compare_rows(
           ticker, catalog$instrument_id[[catalog_index]], cached, yahoo, profile, calendar,
