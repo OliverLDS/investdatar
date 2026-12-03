@@ -25,6 +25,7 @@ test_that("endpoint access refuses malformed overrides", {
 
 test_that("Census Trade YAML resolves independently of Census credentials", {
   cfg <- list(Census = list(api_key = "test"), CensusTrade = list(data_path = tempdir()))
-  expect_identical(get_source_data_path("census_trade", config = cfg), normalizePath(tempdir()))
+  expect_identical(get_source_data_path("census_trade", config = cfg),
+                   normalizePath(tempdir(), winslash = "/"))
   expect_identical(get_source_config("census_trade", config = list()), list())
 })
