@@ -1,4 +1,4 @@
-# investdatar (development version)
+# investdatar 0.1.8.9000 (development version)
 
 - Added opt-in New York Fed household credit, Federal Reserve wealth-group
   accounts, BEA national detail, FHFA purchase-only house prices, and live
