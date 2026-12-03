@@ -8,6 +8,18 @@ ALFRED:
 NYFed:
   data_path: ./data/nyfed
 
+NYFedHouseholdCredit:
+  data_path: ./data/nyfed_household_credit
+
+DFA:
+  data_path: ./data/dfa
+
+FHFA:
+  data_path: ./data/fhfa
+
+Econvitals:
+  data_path: ./data/econvitals
+
 OFR:
   data_path: ./data/ofr
 
@@ -105,6 +117,10 @@ BLS:
 BEA:
   data_path: ./data/bea
   registry_file: ./config/bea_series_registry.json
+
+BEANational:
+  data_path: ./data/bea_national
+  # API key is read from BEA.api_key or BEA_API_KEY.
 
 Census:
   data_path: ./data/census
