@@ -75,6 +75,8 @@
     alphavantage = c("alphavantage", "alpha_vantage", "alpha-vantage"),
     bls = c("bls", "bureau_labor_statistics"),
     bea = c("bea", "bureau_economic_analysis"),
+    bea_national = c("bea_national", "beanational"),
+    nyfed_household_credit = c("nyfed_household_credit", "nyfedhouseholdcredit"),
     census = c("census", "us_census"),
     census_trade = c("census_trade", "censustrade")
   )
@@ -117,8 +119,8 @@
     }
   }
 
-  if (canonical[[1]] == "census_trade") {
-    idx <- match("censustrade", existing_lc)
+  if (canonical[[1]] %in% c("census_trade", "bea_national", "nyfed_household_credit")) {
+    idx <- match(gsub("_", "", canonical[[1]], fixed = TRUE), existing_lc)
     if (!is.na(idx)) return(existing[[idx]])
   }
 

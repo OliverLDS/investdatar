@@ -122,6 +122,34 @@ Some runtimes need an updated CA bundle for the IMF endpoint. The OECD seed
 is inactive by default. Verify direct access from your sync environment
 before opting in.
 
+These opt-in research panels use separate cache directories in the example
+YAML and do not run on any schedule by default:
+
+```r
+sync_local_nyfed_household_credit()
+sync_local_dfa_data()
+sync_local_bea_national_data("pce_price_detail")
+sync_local_bea_national_data("real_gdp_components")
+sync_local_fhfa_data()
+sync_local_econvitals_data("gdp")
+sync_local_econvitals_data("pce")
+sync_local_econvitals_data("cpi")
+```
+
+The NY Fed household workbook requires optional `readxl`. It keeps
+published loan categories and identifies the 2026-Q1 credit-score model
+break for score bands. The Fed distributional accounts keep selected
+wealth-group levels in millions of dollars. These quarterly caches
+upsert official revisions, and run logs record workbook or ZIP fingerprints
+without implying that the caches retain historical vintages.
+
+BEA national accounts reuse the BEA key and preserve published units and
+multipliers; chained-dollar components are not generally additive.
+FHFA uses the master CSV (about 16 MB when tested) and caches only
+traditional purchase-only indexes, retaining adjusted and unadjusted values
+separately. Econvitals ingests published live scored records only.
+Forecast timing, target period, and the actual release are kept separate.
+
 Use `get_endpoint_access()` to read advisory endpoint access settings for
 mainland China, VPN egress, and Hong Kong. Values are `allowed`, `restricted`,
 or `unknown`. Override individual fields in the top-level `EndpointAccess`

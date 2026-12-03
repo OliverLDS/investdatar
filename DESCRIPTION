@@ -1,6 +1,6 @@
 Package: investdatar
 Title: Investment Data Access and Preparation Toolkit
-Version: 0.1.8
+Version: 0.1.8.9000
 Authors@R: 
     person("Oliver", "Zhou", email = "oliver.yxzhou@gmail.com", role = c("aut", "cre"))
 Author: Oliver Zhou [aut, cre]
@@ -33,6 +33,7 @@ Suggests:
     binxr,
     okxr,
     quantmod,
+    readxl,
     testthat (>= 3.0.0),
     xts,
     waldo,
