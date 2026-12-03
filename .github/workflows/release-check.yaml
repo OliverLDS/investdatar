@@ -1,0 +1,82 @@
+name: CRAN candidate
+
+on:
+  push:
+    branches:
+      - 'release-check/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - name: Build the source tarball
+        shell: bash
+        run: |
+          R --version
+          R CMD build .
+          tarball=(investdatar_*.tar.gz)
+          test "${#tarball[@]}" -eq 1
+          tar -tzf "$tarball" > contents.txt
+          grep -Fx 'investdatar/inst/agent-skills/investdatar/SKILL.md' contents.txt
+          if grep -q '^investdatar/agents/' contents.txt; then
+            echo "Optional MCP adapter unexpectedly included in package"
+            exit 1
+          fi
+          sha256sum "$tarball" | tee SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cran-source-package
+          path: |
+            investdatar_*.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+
+  check:
+    needs: build
+    name: ${{ matrix.os }} (R ${{ matrix.r }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, r: release}
+          - {os: ubuntu-latest, r: devel}
+          - {os: macos-latest, r: release}
+          - {os: windows-latest, r: release}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::rcmdcheck
+          needs: check
+      - uses: actions/download-artifact@v8
+        with:
+          name: cran-source-package
+          path: candidate
+      - name: Check the downloaded tarball
+        shell: Rscript {0}
+        run: |
+          print(R.version.string)
+          archive <- list.files("candidate", "\\.tar\\.gz$", full.names = TRUE)
+          stopifnot(length(archive) == 1L)
+          rcmdcheck::rcmdcheck(archive, args = c("--as-cran", "--no-manual"),
+                               error_on = "warning", check_dir = "check")
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: check-${{ matrix.os }}-${{ matrix.r }}
+          path: |
+            check/**/*.log
+            check/**/testthat.Rout*
+          if-no-files-found: ignore

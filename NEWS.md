@@ -1,3 +1,9 @@
+# investdatar 0.1.8
+
+- Shipped a generic Investdatar agent skill documenting the public catalog,
+  cache readers, and sync-log APIs. An optional read-only Model Context
+  Protocol adapter is available separately from the source repository.
+
 # investdatar 0.1.7
 
 - Added advisory endpoint access metadata and runtime YAML overrides for

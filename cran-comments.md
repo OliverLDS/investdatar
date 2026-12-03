@@ -1,24 +1,24 @@
 ## Submission
 
-This updates investdatar from 0.1.5 to 0.1.7. It adds official data
+This updates investdatar from 0.1.5 to 0.1.8. It adds official data
 providers and optional endpoint access metadata, and improves cache
-synchronization, diagnostics, and provider failure reporting.
+synchronization, diagnostics, and provider failure reporting. A small
+Markdown guide for agent-assisted use of the public R APIs is included as
+documentation. The optional MCP adapter is not included in the tarball.
 
 As requested after the previous submission, the DESCRIPTION text now
 spells out "large language model (LLM)".
 
 ## R CMD check results
 
-Local preflight on macOS (Intel), R 4.2.3, using the 0.1.7 source tarball:
+Local preflight on macOS (Intel), R 4.2.3:
 
-* `R CMD check --as-cran --no-manual` with incoming remote and clock
-  checks disabled: Status OK (914 passing assertions).
-* Network-enabled run: incoming URL checks reported no invalid URLs;
-  the clock check could not verify the current time. The run did not
-  complete locally.
+* `R CMD check --as-cran --no-manual` on the 0.1.8 source tarball,
+  with remote incoming and clock checks disabled: Status OK
+  (920 passing assertions).
 
-Before submission, record results from current R and R-devel, including
-cross-platform checks of the final source tarball.
+Record current R and R-devel checks, including Windows, on the final
+source tarball before submission.
 
 ## Test isolation
 

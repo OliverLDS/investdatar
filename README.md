@@ -130,6 +130,17 @@ mapping of the runtime YAML. For example, `sdmx.oecd` defaults to
 guidance.
 These settings do not change Investdatar sync or network routing.
 
+For agent-assisted cache inspection, the package includes a generic skill:
+
+```r
+system.file("agent-skills", "investdatar", "SKILL.md", package = "investdatar")
+```
+
+Use that directory with an Agent Skills-compatible client. Installation of
+the R package does not register the skill or start any services. An optional,
+read-only MCP adapter is available separately under `agents/mcp/` in the
+source repository; it is not part of the CRAN package.
+
 From a source checkout, `Rscript scripts/edit_endpoint_access.R list` shows
 the effective settings. Use `set ID FIELD VALUE` to add an override or
 `reset ID FIELD` to restore the packaged value. The script uses
